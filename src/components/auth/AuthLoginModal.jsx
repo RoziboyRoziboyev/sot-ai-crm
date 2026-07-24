@@ -1,39 +1,58 @@
-import React, { useState } from 'react';
-import { X, Lock, Mail, ShieldCheck, UserCheck, ChevronRight, Sparkles, Building } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { X, Lock, Mail, ChevronRight, Sparkles } from 'lucide-react';
 
 export const AuthLoginModal = ({ isOpen, onClose, initialRole = 'ceo', onLoginSuccess }) => {
-  if (!isOpen) return null;
-
-  const [activeTab, setActiveTab] = useState(initialRole); // 'ceo' | 'rop' | 'seller'
+  // ✅ ALL HOOKS BEFORE CONDITIONAL RETURN (React Rules of Hooks)
+  const [activeTab, setActiveTab] = useState(initialRole === 'super_admin' ? 'ceo' : initialRole); // 'ceo' | 'rop' | 'seller'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [companyName, setCompanyName] = useState('Apex Sales LLC');
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  // ✅ Sync activeTab when initialRole prop changes
+  useEffect(() => {
+    setActiveTab(initialRole === 'super_admin' ? 'ceo' : initialRole);
+    setEmail('');
+    setPassword('');
+    setErrorMessage('');
+  }, [initialRole, isOpen]);
+
+  // ✅ Safe early return AFTER hooks
+  if (!isOpen) return null;
 
   const handleLogin = (e) => {
     e.preventDefault();
     setIsLoading(true);
+    setErrorMessage('');
 
     setTimeout(() => {
       setIsLoading(false);
-      onLoginSuccess({
-        role: activeTab,
-        email: email || (activeTab === 'ceo' ? 'ceo@apex.uz' : activeTab === 'rop' ? 'rop@apex.uz' : 'seller@apex.uz'),
-        companyName
-      });
-      onClose();
-    }, 600);
-  };
 
-  const handleQuickDemoRole = (role) => {
-    setActiveTab(role);
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
+      const cleanEmail = (email || '').trim().toLowerCase();
+
+      // 1. Super Admin Secret Login Check
+      if (cleanEmail === 'superadmin@sotai.uz') {
+        if (password !== 'superadminsecret2026') {
+          setErrorMessage("Super Admin paroli noto'g'ri!");
+          return;
+        }
+        onLoginSuccess({
+          role: 'super_admin',
+          email: 'superadmin@sotai.uz',
+          companyName: 'SOT AI Platform Owner'
+        });
+        onClose();
+        return;
+      }
+
+      // 2. Normal Roles Login (CEO, ROP, Operator)
+      const role = activeTab;
+      const userEmail = cleanEmail || (role === 'ceo' ? 'ceo@sotai.uz' : role === 'rop' ? 'rop@sotai.uz' : 'operator@sotai.uz');
+
       onLoginSuccess({
         role,
-        email: role === 'ceo' ? 'ceo@apex.uz' : role === 'rop' ? 'rop@apex.uz' : 'seller@apex.uz',
-        companyName
+        email: userEmail,
+        companyName: 'Apex Sales LLC'
       });
       onClose();
     }, 400);
@@ -61,11 +80,12 @@ export const AuthLoginModal = ({ isOpen, onClose, initialRole = 'ceo', onLoginSu
           <p className="text-xs text-slate-400">Sotuvlar analitikasi va CRM platformasiga rolingiz bo'yicha kirish</p>
         </div>
 
-        {/* Role Tab Selector (Like sotai.uz) */}
-        <div className="p-1 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs font-bold">
+        {/* Public Role Selector Tabs (CEO, ROP, Operator ONLY) */}
+        <div className="p-1 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs font-bold space-x-1">
           <button
+            type="button"
             onClick={() => setActiveTab('ceo')}
-            className={`flex-1 py-2 rounded-xl transition-all ${
+            className={`flex-1 py-2.5 rounded-xl transition-all ${
               activeTab === 'ceo'
                 ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md'
                 : 'text-slate-400 hover:text-slate-200'
@@ -74,8 +94,9 @@ export const AuthLoginModal = ({ isOpen, onClose, initialRole = 'ceo', onLoginSu
             CEO (Rahbar)
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('rop')}
-            className={`flex-1 py-2 rounded-xl transition-all ${
+            className={`flex-1 py-2.5 rounded-xl transition-all ${
               activeTab === 'rop'
                 ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md'
                 : 'text-slate-400 hover:text-slate-200'
@@ -84,8 +105,9 @@ export const AuthLoginModal = ({ isOpen, onClose, initialRole = 'ceo', onLoginSu
             ROP (Boshliq)
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('seller')}
-            className={`flex-1 py-2 rounded-xl transition-all ${
+            className={`flex-1 py-2.5 rounded-xl transition-all ${
               activeTab === 'seller'
                 ? 'bg-slate-800 text-indigo-300 shadow-md'
                 : 'text-slate-400 hover:text-slate-200'
@@ -100,10 +122,16 @@ export const AuthLoginModal = ({ isOpen, onClose, initialRole = 'ceo', onLoginSu
           <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
           <span>
             {activeTab === 'ceo' && "CEO Rejimi: Daromadlar, konversiya va kompaniya umumiy AI ko'rsatkichlari"}
-            {activeTab === 'rop' && "ROP Rejimi: Skript konstruktori, sifat nazorati va suhbatlar auditi"}
-            {activeTab === 'seller' && "Operator Rejimi: Smena boshqaruvi, Dialer va lidlar kanbani"}
+            {activeTab === 'rop' && "ROP Rejimi: Skript konstruktori, lidlar biriktirish hamda sotuvchilar auditi"}
+            {activeTab === 'seller' && "Operator Rejimi: Smena boshqaruvi, Dialer va telefonli lidlar kanbani"}
           </span>
         </div>
+
+        {errorMessage && (
+          <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-semibold text-center">
+            {errorMessage}
+          </div>
+        )}
 
         {/* Form Inputs */}
         <form onSubmit={handleLogin} className="space-y-4 text-xs">
@@ -117,7 +145,7 @@ export const AuthLoginModal = ({ isOpen, onClose, initialRole = 'ceo', onLoginSu
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={activeTab === 'ceo' ? 'ceo@kompaniya.uz' : activeTab === 'rop' ? 'rop@kompaniya.uz' : 'operator@kompaniya.uz'}
+                placeholder={activeTab === 'ceo' ? 'ceo@sotai.uz' : activeTab === 'rop' ? 'rop@sotai.uz' : 'operator@sotai.uz'}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500 font-mono"
               />
             </div>
@@ -132,7 +160,7 @@ export const AuthLoginModal = ({ isOpen, onClose, initialRole = 'ceo', onLoginSu
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="123456"
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500 font-mono"
               />
             </div>
@@ -147,31 +175,6 @@ export const AuthLoginModal = ({ isOpen, onClose, initialRole = 'ceo', onLoginSu
             <ChevronRight className="w-4 h-4" />
           </button>
         </form>
-
-        {/* Quick Demo Access Bar */}
-        <div className="pt-2 border-t border-slate-800 text-center space-y-2">
-          <p className="text-[11px] text-slate-500 font-semibold">Tezkor Demo Kirish (1-chertishda):</p>
-          <div className="flex items-center justify-center gap-2">
-            <button
-              onClick={() => handleQuickDemoRole('ceo')}
-              className="px-3 py-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-[11px] font-bold transition-all"
-            >
-              👑 CEO Demo
-            </button>
-            <button
-              onClick={() => handleQuickDemoRole('rop')}
-              className="px-3 py-1.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[11px] font-bold transition-all"
-            >
-              🛡️ ROP Demo
-            </button>
-            <button
-              onClick={() => handleQuickDemoRole('seller')}
-              className="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold transition-all"
-            >
-              📱 Operator Demo
-            </button>
-          </div>
-        </div>
 
       </div>
     </div>

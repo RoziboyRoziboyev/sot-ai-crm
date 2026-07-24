@@ -25,7 +25,7 @@ export const LandingPage = ({ onOpenLogin }) => {
       {/* Top Announcement Bar */}
       <div className="bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 text-center py-2 px-4 text-xs font-semibold border-b border-indigo-500/20 flex items-center justify-center space-x-2">
         <span className="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase border border-indigo-500/30">
-          Abdulboriy Metodologiyasi
+          SOT AI Platformasi
         </span>
         <span className="text-slate-300">Sotuv suhbatlarini 100% AI orqali tahlil qilish va konversiyani 35% ga oshirish tizimi</span>
         <ChevronRight className="w-3.5 h-3.5 text-indigo-400" />
@@ -140,7 +140,7 @@ export const LandingPage = ({ onOpenLogin }) => {
               </div>
               <div>
                 <h3 className="text-base font-extrabold text-slate-100">SOT AI Suhbat Analizatori (Live Scorecard Demo)</h3>
-                <p className="text-xs text-slate-400">Abdulboriy sotuv metodologiyasi va skripti bo'yicha real-time baholash</p>
+                <p className="text-xs text-slate-400">SOT AI sotuv standarti va skripti bo'yicha real-time baholash</p>
               </div>
             </div>
             <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-bold self-start sm:self-auto">
@@ -297,9 +297,12 @@ export const LandingPage = ({ onOpenLogin }) => {
       {/* Pricing Section */}
       <section id="pricing" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
         <div className="text-center space-y-3">
-          <h2 className="text-3xl font-black text-slate-100">Shaffof va Qulay Tariflar</h2>
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-extrabold uppercase">
+            <span>⚡ SOT AI Garantiya: Eng Hamyonbop va Shaffof Tariflar</span>
+          </div>
+          <h2 className="text-3xl font-black text-slate-100">Bozordagi Eng Kuchli AI Sotuv CRM Tarifi</h2>
           <p className="text-sm text-slate-400 max-w-xl mx-auto">
-            Kompaniyangiz hajmi va sotuvchilar soniga mos tarifni tanlang
+            Kompaniyangiz hajmi va sotuvchilar soniga mos ravishda qulay va hamyonbop tarif rejalarini tanlang
           </p>
         </div>
 
@@ -308,17 +311,20 @@ export const LandingPage = ({ onOpenLogin }) => {
           {/* Starter Plan */}
           <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-6">
             <div>
-              <h4 className="text-lg font-bold text-slate-100">Boshlang'ich (Starter)</h4>
-              <p className="text-xs text-slate-400 mt-1">Kichik sotuv jamoalari uchun</p>
+              <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-extrabold uppercase">
+                Boshlang'ich Tarif
+              </span>
+              <h4 className="text-lg font-bold text-slate-100 mt-2">Boshlang'ich (Starter)</h4>
+              <p className="text-xs text-slate-400 mt-1">Kichik sotuv jamoalari va startaplar uchun</p>
               <div className="mt-4 flex items-baseline">
-                <span className="text-3xl font-black text-slate-100">1,200,000</span>
+                <span className="text-3xl font-black text-slate-100">400,000</span>
                 <span className="text-xs text-slate-400 ml-1 font-semibold">UZS / oyiga</span>
               </div>
             </div>
             <ul className="space-y-3 text-xs text-slate-300 font-medium">
               <li className="flex items-center space-x-2">
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>5 tagacha sotuvchi operatori</span>
+                <span>3 tagacha sotuvchi operatori</span>
               </li>
               <li className="flex items-center space-x-2">
                 <Check className="w-4 h-4 text-emerald-400" />
@@ -326,7 +332,11 @@ export const LandingPage = ({ onOpenLogin }) => {
               </li>
               <li className="flex items-center space-x-2">
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>ROP va Sotuvchi kabineti</span>
+                <span>Gemini 1.5 Flash STT Scorecard</span>
+              </li>
+              <li className="flex items-center space-x-2">
+                <Check className="w-4 h-4 text-emerald-400" />
+                <span>ROP Sifat Auditi &amp; Lidlar Kanbani</span>
               </li>
             </ul>
             <button
@@ -340,20 +350,23 @@ export const LandingPage = ({ onOpenLogin }) => {
           {/* Pro Plan - Featured */}
           <div className="p-6 rounded-3xl bg-gradient-to-b from-indigo-950/60 to-slate-900 border-2 border-indigo-500 shadow-2xl relative space-y-6">
             <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white text-[10px] font-black uppercase tracking-wider shadow-md">
-              Ommabop Tarif
+              Eng Ommabop Tarif
             </span>
             <div>
-              <h4 className="text-lg font-bold text-slate-100">Professional (PRO)</h4>
-              <p className="text-xs text-indigo-300 mt-1">Tez o'sayotgan kompaniyalar uchun</p>
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-extrabold uppercase border border-indigo-500/30">
+                PRO Imkoniyatlar
+              </span>
+              <h4 className="text-lg font-bold text-slate-100 mt-2">Professional (PRO)</h4>
+              <p className="text-xs text-indigo-300 mt-1">O'sayotgan va faol sotuv bo'limlari uchun</p>
               <div className="mt-4 flex items-baseline">
-                <span className="text-3xl font-black text-slate-100">2,800,000</span>
+                <span className="text-3xl font-black text-slate-100">1,300,000</span>
                 <span className="text-xs text-slate-400 ml-1 font-semibold">UZS / oyiga</span>
               </div>
             </div>
             <ul className="space-y-3 text-xs text-slate-300 font-medium">
               <li className="flex items-center space-x-2">
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>15 tagacha sotuvchi operatori</span>
+                <span>10 tagacha sotuvchi operatori</span>
               </li>
               <li className="flex items-center space-x-2">
                 <Check className="w-4 h-4 text-emerald-400" />
@@ -361,47 +374,66 @@ export const LandingPage = ({ onOpenLogin }) => {
               </li>
               <li className="flex items-center space-x-2">
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>CEO, ROP va Skript Konstruktori</span>
+                <span>Telegram Bot Tezkor Xabarnomasi</span>
               </li>
               <li className="flex items-center space-x-2">
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>Facebook Lead Ads Webhook</span>
+                <span>amoCRM &amp; Bitrix24 Avto-Integratsiya</span>
+              </li>
+              <li className="flex items-center space-x-2">
+                <Check className="w-4 h-4 text-emerald-400" />
+                <span>Facebook Lead Ads Form &amp; Stage Mapping</span>
+              </li>
+              <li className="flex items-center space-x-2">
+                <Check className="w-4 h-4 text-emerald-400" />
+                <span>E'tirozlar Xaritasi &amp; Bitim Yo'qotilishi Analitikasi</span>
               </li>
             </ul>
             <button
               onClick={() => onOpenLogin('ceo')}
               className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-xs shadow-lg shadow-indigo-600/30 transition-transform active:scale-95"
             >
-              Sinab Ko'rish
+              Hozir Boshlash
             </button>
           </div>
 
           {/* Enterprise Plan */}
           <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-6">
             <div>
-              <h4 className="text-lg font-bold text-slate-100">Enterprise</h4>
-              <p className="text-xs text-slate-400 mt-1">Yirik korxonalar va Call-centerlar uchun</p>
+              <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-extrabold uppercase border border-purple-500/30">
+                Maksimal Paket
+              </span>
+              <h4 className="text-lg font-bold text-slate-100 mt-2">Enterprise (Kompaniya)</h4>
+              <p className="text-xs text-slate-400 mt-1">Yirik korxonalar va xoldinglar uchun</p>
               <div className="mt-4 flex items-baseline">
-                <span className="text-3xl font-black text-slate-100">Kelishuv</span>
-                <span className="text-xs text-slate-400 ml-1 font-semibold">asosida</span>
+                <span className="text-3xl font-black text-slate-100">4,000,000</span>
+                <span className="text-xs text-slate-400 ml-1 font-semibold">UZS / oyiga</span>
               </div>
             </div>
             <ul className="space-y-3 text-xs text-slate-300 font-medium">
               <li className="flex items-center space-x-2">
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>Cheksiz sotuvchilar soni</span>
+                <span>Cheksiz sotuvchilar va operatorlar</span>
               </li>
               <li className="flex items-center space-x-2">
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>Maxsus AI Model o'qitish (Custom STT)</span>
+                <span>10,000 daqiqa AI audio tahlili</span>
               </li>
               <li className="flex items-center space-x-2">
                 <Check className="w-4 h-4 text-emerald-400" />
-                <span>API va IP-telefoniya to'g'ridan-to'g'ri integratsiyasi</span>
+                <span>Shaxsiy Prompt va Skript Sozlamasi</span>
+              </li>
+              <li className="flex items-center space-x-2">
+                <Check className="w-4 h-4 text-emerald-400" />
+                <span>Oflayn Yuzma-yuz Suhbat Yozgich</span>
+              </li>
+              <li className="flex items-center space-x-2">
+                <Check className="w-4 h-4 text-emerald-400" />
+                <span>24/7 Shaxsiy AI Menejer Yordami</span>
               </li>
             </ul>
             <button
-              onClick={() => onOpenLogin('rop')}
+              onClick={() => onOpenLogin('ceo')}
               className="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition-colors"
             >
               Bog'lanish
@@ -414,7 +446,7 @@ export const LandingPage = ({ onOpenLogin }) => {
       {/* Footer */}
       <footer className="border-t border-slate-900 py-8 bg-slate-950 text-center text-xs text-slate-500 space-y-2">
         <p>&copy; 2026 SOT AI (sotai.uz) Platformasi. Barcha huquqlar himoyalangan.</p>
-        <p className="text-[11px] text-slate-600">Abdulboriy sotuv metodologiyasi va AI tahlil infratuzilmasi bazasida yaratilgan.</p>
+        <p className="text-[11px] text-slate-600">Sotuv metodologiyasi va AI tahlil infratuzilmasi bazasida yaratilgan.</p>
       </footer>
 
     </div>

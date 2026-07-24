@@ -1,23 +1,29 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Header } from './components/Header';
 import { NotificationsModal } from './components/NotificationsModal';
 import { LandingPage } from './components/landing/LandingPage';
 import { AuthLoginModal } from './components/auth/AuthLoginModal';
+import { CommandPalette } from './components/CommandPalette';
 
 import { CEODashboard } from './components/admin/CEODashboard';
 import { ROPDashboard } from './components/admin/ROPDashboard';
 import { SuperAdminDashboard } from './components/admin/SuperAdminDashboard';
 import { ScriptConstructor } from './components/admin/ScriptConstructor';
 
-import { ManagerOverview } from './components/admin/ManagerOverview';
 import { Leaderboard } from './components/admin/Leaderboard';
 import { AnalyticsCharts } from './components/admin/AnalyticsCharts';
 import { FlaggedCallsAlerts } from './components/admin/FlaggedCallsAlerts';
 import { FacebookIntegrations } from './components/admin/FacebookIntegrations';
 
+import { WhereDealsAreLost } from './components/admin/WhereDealsAreLost';
+import { ObjectionsAnalytics } from './components/admin/ObjectionsAnalytics';
+import { TopManagerCoaching } from './components/admin/TopManagerCoaching';
+import { CrmIntegrations } from './components/admin/CrmIntegrations';
+
 import { ShiftManager } from './components/seller/ShiftManager';
 import { LeadKanbanTable } from './components/seller/LeadKanbanTable';
 import { DialerCallModal } from './components/seller/DialerCallModal';
+import { FaceToFaceRecorder } from './components/seller/FaceToFaceRecorder';
 import { CallAnalysisView } from './components/ai/CallAnalysisView';
 
 import { MOCK_SELLERS } from './data/mockSellers';
@@ -37,10 +43,10 @@ export function App() {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [loginInitialRole, setLoginInitialRole] = useState('ceo');
 
-  const [userRole, setUserRole] = useState('ceo'); // 'ceo' | 'rop' | 'seller'
-  const [viewMode, setViewMode] = useState('admin'); // 'admin' | 'seller'
-  const [adminTab, setAdminTab] = useState('dashboard'); // 'dashboard' | 'script' | 'facebook' | 'flagged' | 'analytics'
-  
+  const [userRole, setUserRole] = useState('ceo'); // 'super_admin' | 'ceo' | 'rop' | 'seller'
+  const [adminTab, setAdminTab] = useState('dashboard'); // ceo & rop sub-tabs
+  const [sellerTab, setSellerTab] = useState('kanban'); // 'kanban' | 'f2f_recorder'
+
   const [sellers, setSellers] = useState(MOCK_SELLERS);
   const [leads, setLeads] = useState(MOCK_LEADS);
   const [calls, setCalls] = useState(MOCK_CALLS);
@@ -51,6 +57,27 @@ export function App() {
   const [isDialerOpen, setIsDialerOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [inspectedCall, setInspectedCall] = useState(null);
+  const [isCmdPaletteOpen, setIsCmdPaletteOpen] = useState(false);
+
+  // Global Cmd+K shortcut
+  useEffect(() => {
+    const handler = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsCmdPaletteOpen(prev => !prev);
+      }
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, []);
+
+  // CommandPalette navigation handler
+  const handlePaletteNavigate = useCallback((role, tab) => {
+    if (role && tab) {
+      setUserRole(role);
+      setAdminTab(tab);
+    }
+  }, []);
 
   // 1. Initial State Fetching & WebSocket Real-Time Synchronization
   useEffect(() => {
@@ -65,20 +92,21 @@ export function App() {
       }
     });
 
-    // Listen to real-time events broadcasted from server
     socket.on('initial_state', (data) => {
       if (data.sellers && data.sellers.length > 0) setSellers(data.sellers);
       if (data.leads && data.leads.length > 0) setLeads(data.leads);
       if (data.calls && data.calls.length > 0) setCalls(data.calls);
     });
 
-    socket.on('seller_status_changed', ({ sellerId, status, seller }) => {
+    socket.on('seller_status_changed', ({ sellerId, status }) => {
       setSellers(prev =>
         prev.map(s => (s.id === sellerId ? { ...s, status } : s))
       );
-      if (activeSeller.id === sellerId) {
-        setActiveSeller(prev => ({ ...prev, status }));
-      }
+      // ✅ Use functional update to avoid stale closure on activeSeller
+      setActiveSeller(prev => {
+        if (prev.id === sellerId) return { ...prev, status };
+        return prev;
+      });
     });
 
     socket.on('new_lead_assigned', ({ lead, seller }) => {
@@ -108,20 +136,33 @@ export function App() {
       socket.off('lead_status_updated');
       socket.off('new_call_analyzed');
     };
-  }, [activeSeller.id]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // ✅ Run once on mount — socket listeners use functional setters, no stale closure
 
+  // Open login modal with a pre-selected role tab
   const handleOpenLogin = (role = 'ceo') => {
     setLoginInitialRole(role);
     setIsLoginModalOpen(true);
   };
 
-  const handleLoginSuccess = ({ role }) => {
+  const handleLoginSuccess = ({ role, email }) => {
     setUserRole(role);
     setIsAuthenticated(true);
-    setViewMode(role === 'seller' ? 'seller' : 'admin');
+    setAdminTab('dashboard');
+    setSellerTab('kanban');
+
+    // ✅ Match active seller when logging in as seller/operator
+    if (role === 'seller' && email) {
+      const cleanEmail = email.toLowerCase().trim();
+      const matchedSeller = sellers.find(s => 
+        (s.email && s.email.toLowerCase() === cleanEmail) ||
+        cleanEmail.includes(s.name.toLowerCase().split(' ')[0])
+      ) || sellers[0];
+      setActiveSeller(matchedSeller);
+    }
   };
 
-  // Handle Shift status change (Synced with backend & Socket.io)
+  // Handle Shift status change
   const handleShiftStatusChange = async (newStatus) => {
     const updatedSeller = { ...activeSeller, status: newStatus };
     setActiveSeller(updatedSeller);
@@ -136,6 +177,41 @@ export function App() {
       prev.map(l => (l.id === leadId ? { ...l, status: newStatus } : l))
     );
     await updateLeadStatus(leadId, newStatus);
+  };
+
+  // Handle re-assigning lead to a different seller
+  const handleReassignLead = (leadId, newSellerId) => {
+    const targetSeller = sellers.find(s => s.id === newSellerId);
+    if (!targetSeller) return;
+    setLeads(prev => prev.map(l => l.id === leadId ? {
+      ...l,
+      assignedSellerId: targetSeller.id,
+      assignedSellerName: targetSeller.name
+    } : l));
+  };
+
+  // Handle adding new lead by ROP and assigning to seller
+  const handleAddLead = (newLead) => {
+    setLeads(prev => [newLead, ...prev]);
+    setSellers(prev =>
+      prev.map(s => (s.id === newLead.assignedSellerId ? { ...s, assignedLeadsCount: (s.assignedLeadsCount || 0) + 1 } : s))
+    );
+    socket.emit('new_lead_assigned', { lead: newLead });
+  };
+
+  // Handle deleting lead
+  const handleDeleteLead = (leadId) => {
+    setLeads(prev => prev.filter(l => l.id !== leadId));
+  };
+
+  // Handle adding seller
+  const handleAddSeller = (newSeller) => {
+    setSellers(prev => [...prev, newSeller]);
+  };
+
+  // Handle deleting seller
+  const handleDeleteSeller = (sellerId) => {
+    setSellers(prev => prev.filter(s => s.id !== sellerId));
   };
 
   // Handle incoming Facebook Lead Ads webhook lead simulation
@@ -189,27 +265,27 @@ export function App() {
       
       {/* Global Header Navigation */}
       <Header
-        viewMode={viewMode}
-        setViewMode={setViewMode}
         activeSeller={activeSeller}
-        setActiveSeller={setActiveSeller}
-        sellers={sellers}
         flaggedCount={flaggedCallsCount}
         onOpenNotifications={() => setIsNotificationsOpen(true)}
         onOpenDialer={() => handleStartCall(leads[0])}
         userRole={userRole}
-        setUserRole={setUserRole}
         onLogout={() => setIsAuthenticated(false)}
       />
 
       {/* Main Container */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         
-        {/* VIEW 1: ADMIN DASHBOARD (CEO / ROP) */}
-        {viewMode === 'admin' ? (
+        {/* ROLE 1: SUPER ADMIN */}
+        {userRole === 'super_admin' && (
+          <SuperAdminDashboard sellers={sellers} calls={calls} leads={leads} />
+        )}
+
+        {/* ROLE 2: CEO (RAHBAR) - STRICTLY ISOLATED */}
+        {userRole === 'ceo' && (
           <div className="space-y-6">
             
-            {/* Admin Sub-navigation Tabs */}
+            {/* CEO Subnav Tabs */}
             <div className="flex items-center space-x-2 border-b border-slate-800 pb-3 overflow-x-auto">
               <button
                 onClick={() => setAdminTab('dashboard')}
@@ -219,41 +295,29 @@ export function App() {
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                {userRole === 'ceo' ? "CEO Bosh Dashboard" : "ROP Sifat Auditi"}
-              </button>
-              
-              <button
-                onClick={() => setAdminTab('script')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  adminTab === 'script'
-                    ? 'bg-slate-900 text-purple-400 border border-purple-500/40 shadow-md'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Skript &amp; Taqiqlangan So'zlar
+                👑 CEO Executive Dashboard
               </button>
 
               <button
                 onClick={() => setAdminTab('analytics')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
                   adminTab === 'analytics'
-                    ? 'bg-slate-900 text-indigo-400 border border-slate-700 shadow-md'
+                    ? 'bg-slate-900 text-indigo-400 border border-indigo-500/40 shadow-md'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                Analitika &amp; Grafiklar
+                📊 Analitika &amp; Grafiklar
               </button>
 
               <button
-                onClick={() => setAdminTab('facebook')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-1.5 ${
-                  adminTab === 'facebook'
-                    ? 'bg-slate-900 text-blue-400 border border-blue-500/40 shadow-md'
+                onClick={() => setAdminTab('leaderboard')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  adminTab === 'leaderboard'
+                    ? 'bg-slate-900 text-amber-400 border border-amber-500/40 shadow-md'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <span>Facebook Lead Ads</span>
-                <span className="px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300 text-[10px]">Auto</span>
+                🏆 Sotuvchilar Leaderboard
               </button>
 
               <button
@@ -264,59 +328,183 @@ export function App() {
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                Sifatsiz Qo'ng'iroqlar ({flaggedCallsCount})
-                {flaggedCallsCount > 0 && (
-                  <span className="ml-1.5 w-2 h-2 rounded-full bg-rose-500 inline-block animate-ping" />
-                )}
+                ⚠️ Sifatsiz Qo'ng'iroqlar ({flaggedCallsCount})
               </button>
             </div>
 
-            {/* Admin Active Tab Content */}
-            {adminTab === 'dashboard' && (
-              userRole === 'super_admin' ? (
-                <SuperAdminDashboard sellers={sellers} calls={calls} leads={leads} />
-              ) : userRole === 'ceo' ? (
-                <CEODashboard sellers={sellers} calls={calls} leads={leads} />
-              ) : (
-                <ROPDashboard
-                  sellers={sellers}
-                  calls={calls}
-                  onOpenScriptConstructor={() => setAdminTab('script')}
-                  onSelectCall={(c) => setInspectedCall(c)}
-                />
-              )
-            )}
-
-            {adminTab === 'script' && (
-              <ScriptConstructor onClose={() => setAdminTab('dashboard')} />
-            )}
-
-            {adminTab === 'analytics' && (
-              <AnalyticsCharts />
-            )}
-
-            {adminTab === 'facebook' && (
-              <FacebookIntegrations sellers={sellers} onNewFacebookLead={handleNewFacebookLead} />
-            )}
-
-            {adminTab === 'flagged' && (
-              <FlaggedCallsAlerts calls={calls} onSelectCall={(c) => setInspectedCall(c)} />
-            )}
-
+            {/* CEO Content */}
+            {adminTab === 'dashboard' && <CEODashboard sellers={sellers} calls={calls} leads={leads} />}
+            {adminTab === 'analytics' && <AnalyticsCharts />}
+            {adminTab === 'leaderboard' && <Leaderboard sellers={sellers} calls={calls} />}
+            {adminTab === 'flagged' && <FlaggedCallsAlerts calls={calls} onSelectCall={(c) => setInspectedCall(c)} />}
           </div>
-        ) : (
-          /* VIEW 2: OPERATOR / SELLER MOBILE-FIRST PWA VIEW */
+        )}
+
+        {/* ROLE 3: ROP (SOTUV BOSHLIG'I) - STRICTLY ISOLATED */}
+        {userRole === 'rop' && (
+          <div className="space-y-6">
+            
+            {/* ROP Subnav Tabs */}
+            <div className="flex items-center space-x-2 border-b border-slate-800 pb-3 overflow-x-auto">
+              <button
+                onClick={() => setAdminTab('dashboard')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  adminTab === 'dashboard'
+                    ? 'bg-slate-900 text-purple-400 border border-purple-500/40 shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                🛡️ ROP Auditi &amp; Lidlar
+              </button>
+
+              <button
+                onClick={() => setAdminTab('loss_analysis')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  adminTab === 'loss_analysis'
+                    ? 'bg-slate-900 text-rose-400 border border-rose-500/40 shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                📉 Bitimlar Qayerda Yo'qotilmoqda?
+              </button>
+
+              <button
+                onClick={() => setAdminTab('objections')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  adminTab === 'objections'
+                    ? 'bg-slate-900 text-purple-400 border border-purple-500/40 shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                💡 E'tirozlar Xaritasi
+              </button>
+
+              <button
+                onClick={() => setAdminTab('top_coaching')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  adminTab === 'top_coaching'
+                    ? 'bg-slate-900 text-amber-400 border border-amber-500/40 shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                🏆 Top Sotuvchi &amp; AI Coaching
+              </button>
+
+              <button
+                onClick={() => setAdminTab('script')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  adminTab === 'script'
+                    ? 'bg-slate-900 text-indigo-400 border border-indigo-500/40 shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                ✍️ Skript &amp; Taqiqlangan So'zlar
+              </button>
+
+              <button
+                onClick={() => setAdminTab('crm')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  adminTab === 'crm'
+                    ? 'bg-slate-900 text-blue-400 border border-blue-500/40 shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                🔌 amoCRM / Bitrix24
+              </button>
+
+              <button
+                onClick={() => setAdminTab('facebook')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  adminTab === 'facebook'
+                    ? 'bg-slate-900 text-blue-400 border border-blue-500/40 shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                📘 Facebook Lead Ads
+              </button>
+            </div>
+
+            {/* ROP Content */}
+            {adminTab === 'dashboard' && (
+              <ROPDashboard
+                sellers={sellers}
+                calls={calls}
+                leads={leads}
+                onOpenScriptConstructor={() => setAdminTab('script')}
+                onSelectCall={(c) => setInspectedCall(c)}
+                onAddLead={handleAddLead}
+                onDeleteLead={handleDeleteLead}
+                onAddSeller={handleAddSeller}
+                onDeleteSeller={handleDeleteSeller}
+              />
+            )}
+            {adminTab === 'loss_analysis' && <WhereDealsAreLost calls={calls} />}
+            {adminTab === 'objections' && <ObjectionsAnalytics />}
+            {adminTab === 'top_coaching' && <TopManagerCoaching sellers={sellers} />}
+            {adminTab === 'script' && <ScriptConstructor onClose={() => setAdminTab('dashboard')} />}
+            {adminTab === 'crm' && <CrmIntegrations />}
+            {adminTab === 'facebook' && <FacebookIntegrations sellers={sellers} onNewFacebookLead={handleNewFacebookLead} />}
+          </div>
+        )}
+
+        {/* ROLE 4: OPERATOR (SOTUVCHI) MOBILE PWA - STRICTLY ISOLATED */}
+        {userRole === 'seller' && (
           <div className="max-w-4xl mx-auto space-y-6 animate-fadeIn">
             <ShiftManager activeSeller={activeSeller} onStatusChange={handleShiftStatusChange} />
-            <LeadKanbanTable
-              leads={leads.filter(l => l.assignedSellerId === activeSeller.id || activeSeller.status === 'online')}
-              onStartCall={handleStartCall}
-              onUpdateLeadStatus={handleUpdateLeadStatus}
-            />
+            
+            {/* Operator Subnav Selector */}
+            <div className="flex items-center space-x-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 text-xs font-bold">
+              <button
+                onClick={() => setSellerTab('kanban')}
+                className={`flex-1 py-2 rounded-xl transition-all ${
+                  sellerTab === 'kanban'
+                    ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                📋 Lidlar Kanbani &amp; GSM Dialer
+              </button>
+              <button
+                onClick={() => setSellerTab('f2f_recorder')}
+                className={`flex-1 py-2 rounded-xl transition-all ${
+                  sellerTab === 'f2f_recorder'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                🎙️ Oflayn Yuzma-yuz Suhbat Yozgich
+              </button>
+            </div>
+
+            {sellerTab === 'kanban' ? (
+              <LeadKanbanTable
+                leads={leads}
+                sellers={sellers}
+                activeSeller={activeSeller}
+                onSelectActiveSeller={(sel) => setActiveSeller(sel)}
+                onStartCall={handleStartCall}
+                onUpdateLeadStatus={handleUpdateLeadStatus}
+                onDeleteLead={handleDeleteLead}
+                onReassignLead={handleReassignLead}
+              />
+            ) : (
+              <FaceToFaceRecorder activeSeller={activeSeller} />
+            )}
           </div>
         )}
 
       </main>
+
+      {/* ── Global Command Palette (Cmd+K) ── */}
+      <CommandPalette
+        isOpen={isCmdPaletteOpen}
+        onClose={() => setIsCmdPaletteOpen(false)}
+        leads={leads}
+        sellers={sellers}
+        userRole={userRole}
+        onNavigate={handlePaletteNavigate}
+        onStartCall={handleStartCall}
+      />
 
       {/* Modals */}
       <NotificationsModal

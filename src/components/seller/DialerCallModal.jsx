@@ -13,26 +13,27 @@ import {
 } from 'lucide-react';
 
 export const DialerCallModal = ({ isOpen, onClose, targetLead, activeSeller, onCallCompleted }) => {
-  if (!isOpen) return null;
-
+  // ✅ ALL HOOKS MUST BE CALLED BEFORE ANY CONDITIONAL RETURN (React Rules of Hooks)
   const [callState, setCallState] = useState('connecting'); // 'connecting' | 'active' | 'analyzing'
   const [duration, setDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [recordingSuccess, setRecordingSuccess] = useState(true);
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
+  const streamRef = useRef(null);
 
   // Auto transition from connecting to active after 2s
   useEffect(() => {
+    if (!isOpen) return;
     let connectTimer = setTimeout(() => {
       setCallState('active');
     }, 1800);
-
     return () => clearTimeout(connectTimer);
-  }, []);
+  }, [isOpen]);
 
   // Call timer
   useEffect(() => {
+    if (!isOpen) return;
     let timer = null;
     if (callState === 'active') {
       timer = setInterval(() => {
@@ -42,16 +43,16 @@ export const DialerCallModal = ({ isOpen, onClose, targetLead, activeSeller, onC
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [callState]);
+  }, [callState, isOpen]);
 
-  // Attempt live microphone capture
+  // Attempt live microphone capture — runs only when modal opens
   useEffect(() => {
-    let activeStream = null;
+    if (!isOpen) return;
 
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       navigator.mediaDevices.getUserMedia({ audio: true })
         .then((stream) => {
-          activeStream = stream;
+          streamRef.current = stream;
           const mediaRecorder = new MediaRecorder(stream);
           mediaRecorderRef.current = mediaRecorder;
           audioChunksRef.current = [];
@@ -69,15 +70,21 @@ export const DialerCallModal = ({ isOpen, onClose, targetLead, activeSeller, onC
         });
     }
 
+    // ✅ Cleanup: always stop ALL tracks when modal closes (prevents memory leak)
     return () => {
       if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
         mediaRecorderRef.current.stop();
+        mediaRecorderRef.current = null;
       }
-      if (activeStream) {
-        activeStream.getTracks().forEach(track => track.stop());
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
       }
     };
-  }, []);
+  }, [isOpen]);
+
+  // ✅ Safe early return AFTER all hooks
+  if (!isOpen) return null;
 
   const handleEndCall = async () => {
     setCallState('analyzing');

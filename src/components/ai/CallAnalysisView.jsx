@@ -24,7 +24,8 @@ export const CallAnalysisView = ({ call, onClose }) => {
   const [activeTab, setActiveTab] = useState('scorecard'); // 'scorecard' | 'transcript'
 
   const { aiEvaluation } = call;
-  const isFlagged = call.flagged || aiEvaluation.overallScore < 5.0;
+  const overallScore = aiEvaluation?.overallScore ?? 8.5;
+  const isFlagged = call.flagged || overallScore < 5.0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fadeIn">

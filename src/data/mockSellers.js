@@ -3,6 +3,8 @@ export const MOCK_SELLERS = [
     id: "sel_1",
     name: "Jasur Rahimov",
     phone: "+998 90 123 45 67",
+    email: "jasur@sotai.uz",
+    password: "jasur2026",
     avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250",
     role: "Senior Sales Exec",
     status: "online", // 'online' | 'break' | 'offline'
@@ -19,6 +21,8 @@ export const MOCK_SELLERS = [
     id: "sel_2",
     name: "Malika Alimova",
     phone: "+998 93 987 65 43",
+    email: "malika@sotai.uz",
+    password: "malika2026",
     avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=250",
     role: "Sales Specialist",
     status: "online",
@@ -35,6 +39,8 @@ export const MOCK_SELLERS = [
     id: "sel_3",
     name: "Sardor Karimov",
     phone: "+998 97 555 12 34",
+    email: "sardor@sotai.uz",
+    password: "sardor2026",
     avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=250",
     role: "Sales Specialist",
     status: "break",
@@ -51,6 +57,8 @@ export const MOCK_SELLERS = [
     id: "sel_4",
     name: "Nodira Qosimova",
     phone: "+998 94 333 88 99",
+    email: "nodira@sotai.uz",
+    password: "nodira2026",
     avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=250",
     role: "Junior Account Exec",
     status: "offline",
@@ -64,3 +72,4 @@ export const MOCK_SELLERS = [
     assignedLeadsCount: 0,
   }
 ];
+

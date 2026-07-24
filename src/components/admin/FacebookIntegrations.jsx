@@ -55,6 +55,7 @@ export const FacebookIntegrations = ({ sellers, onNewFacebookLead }) => {
       // Find available online seller
       const onlineSeller = sellers.find(s => s.status === 'online') || sellers[0];
       newLead.assignedSellerId = onlineSeller.id;
+      newLead.assignedSellerName = onlineSeller.name;
 
       onNewFacebookLead(newLead, onlineSeller);
 

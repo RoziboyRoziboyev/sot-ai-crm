@@ -101,7 +101,7 @@ export const ScriptConstructor = ({ onClose }) => {
               <FileCode className="w-4 h-4 text-indigo-400" />
               <span>Sotuv Skripti va Majburiy Bosqichlar Checklisti</span>
             </h3>
-            <span className="text-[10px] text-indigo-300 font-mono">Abdulboriy Metodologiyasi</span>
+            <span className="text-[10px] text-indigo-300 font-mono">SOT AI Sotuv Metodologiyasi</span>
           </div>
 
           <p className="text-xs text-slate-400">

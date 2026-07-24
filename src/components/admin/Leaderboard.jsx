@@ -1,185 +1,205 @@
-import React, { useState } from 'react';
-import { Crown, Trophy, Award, TrendingUp, Clock, Phone, Star, Filter, Flame } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Crown, Trophy, Flame, TrendingUp, Clock, Phone, Star, Zap } from 'lucide-react';
 
+/* ── SVG Score Ring ──────────────────────────────── */
+function ScoreRing({ score = 0, max = 10, size = 52, strokeW = 4 }) {
+  const pct = score / max;
+  const r = (size - strokeW) / 2;
+  const circ = 2 * Math.PI * r;
+  const [animPct, setAnimPct] = useState(0);
+
+  useEffect(() => { const t = setTimeout(() => setAnimPct(pct), 200); return () => clearTimeout(t); }, [pct]);
+
+  const color = pct >= 0.8 ? '#10b981' : pct >= 0.6 ? '#f59e0b' : '#f43f5e';
+  const dash = circ * animPct;
+
+  return (
+    <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)', position: 'absolute' }}>
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgba(51,65,85,0.5)" strokeWidth={strokeW} />
+        <circle
+          cx={size/2} cy={size/2} r={r} fill="none"
+          stroke={color} strokeWidth={strokeW}
+          strokeDasharray={`${dash} ${circ - dash}`}
+          strokeLinecap="round"
+          style={{ transition: 'stroke-dasharray 1.3s cubic-bezier(0.16,1,0.3,1)' }}
+        />
+      </svg>
+      <span className="relative z-10 text-xs font-black" style={{ color }}>{score}</span>
+    </div>
+  );
+}
+
+/* ── Podium Card ─────────────────────────────────── */
+function PodiumCard({ seller, rank, sortBy }) {
+  const isPod1 = rank === 1;
+  const isPod2 = rank === 2;
+  const isPod3 = rank === 3;
+
+  const borderColor = isPod1 ? 'border-amber-500/50' : isPod2 ? 'border-slate-400/30' : 'border-amber-700/40';
+  const bgGrad      = isPod1
+    ? 'bg-gradient-to-b from-amber-950/40 via-slate-900 to-slate-900'
+    : 'bg-gradient-to-b from-slate-900 to-slate-950';
+  const ringColor   = isPod1 ? 'ring-amber-400' : isPod2 ? 'ring-slate-400/50' : 'ring-amber-700/60';
+  const avatarSize  = isPod1 ? 'w-20 h-20' : 'w-16 h-16';
+  const animCls     = isPod1 ? 'animate-podiumRise-d2' : isPod2 ? 'animate-podiumRise-d1' : 'animate-podiumRise-d3';
+
+  const rankBadge = isPod1
+    ? <div className="absolute -top-5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 flex items-center justify-center shadow-xl shadow-amber-500/40 ring-4 ring-slate-900"><Crown className="w-5 h-5 text-slate-950 fill-slate-950" /></div>
+    : isPod2
+    ? <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-slate-400 text-slate-950 font-black text-sm flex items-center justify-center shadow-md">2</div>
+    : <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-amber-700 text-amber-100 font-black text-sm flex items-center justify-center shadow-md">3</div>;
+
+  const metricValue = sortBy === 'revenue'
+    ? `${(seller.todayRevenue / 1000000).toFixed(1)}M`
+    : sortBy === 'aiScore'
+    ? `${seller.avgAiScore}/10`
+    : `${seller.todayTalkTimeMinutes} dq`;
+
+  return (
+    <div className={`relative p-5 pt-7 rounded-3xl border-2 ${borderColor} ${bgGrad} flex flex-col items-center text-center shadow-2xl ${animCls} ${isPod1 ? '-translate-y-2' : ''} hover-lift spotlight-card`}>
+      {rankBadge}
+
+      {/* Avatar */}
+      <div className={`${avatarSize} rounded-full overflow-hidden ring-4 ${ringColor} shadow-xl mt-1 ${isPod1 ? 'shadow-amber-500/20' : ''}`}>
+        <img src={seller.avatar} alt={seller.name} className="w-full h-full object-cover" />
+      </div>
+
+      {/* Name */}
+      <div className="flex items-center space-x-1 mt-3">
+        <h3 className={`font-extrabold text-slate-100 ${isPod1 ? 'text-base' : 'text-sm'}`}>{seller.name}</h3>
+        {isPod1 && <Flame className="w-4 h-4 text-amber-400 fill-amber-400" />}
+      </div>
+
+      {isPod1 && (
+        <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-black mt-1 uppercase tracking-wider">
+          Top Lider
+        </span>
+      )}
+
+      {/* Score Ring + Key Metric */}
+      <div className="mt-4 flex items-center space-x-3">
+        <ScoreRing score={seller.avgAiScore} />
+        <div className="text-left">
+          <p className="text-[10px] text-slate-500 font-semibold">AI Ball</p>
+          <p className={`font-black text-lg ${isPod1 ? 'text-gradient-gold' : 'text-slate-300'}`}>{metricValue}</p>
+        </div>
+      </div>
+
+      {/* Stats mini grid */}
+      <div className="mt-3 w-full grid grid-cols-2 gap-2 pt-3 border-t border-slate-800 text-xs">
+        <div className={`p-2 rounded-xl border ${isPod1 ? 'bg-amber-950/40 border-amber-500/20' : 'bg-slate-950/60 border-slate-800/80'}`}>
+          <span className="text-[10px] text-slate-500 block">Tushum</span>
+          <span className={`font-black ${isPod1 ? 'text-amber-400' : 'text-emerald-400'}`}>{(seller.todayRevenue / 1000000).toFixed(1)}M</span>
+        </div>
+        <div className={`p-2 rounded-xl border ${isPod1 ? 'bg-purple-950/40 border-purple-500/20' : 'bg-slate-950/60 border-slate-800/80'}`}>
+          <span className="text-[10px] text-slate-500 block">Suhbat</span>
+          <span className={`font-black ${isPod1 ? 'text-purple-300' : 'text-sky-400'}`}>{seller.todayCallsCount} ta</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Main Leaderboard ────────────────────────────── */
 export const Leaderboard = ({ sellers }) => {
-  const [sortBy, setSortBy] = useState('revenue'); // 'revenue' | 'aiScore' | 'talkTime'
-  const [periodFilter, setPeriodFilter] = useState('today'); // 'today' | 'weekly' | 'monthly'
+  const [sortBy, setSortBy]           = useState('revenue');
+  const [periodFilter, setPeriodFilter] = useState('today');
 
-  // Sort sellers according to metric
   const sortedSellers = [...sellers].sort((a, b) => {
-    if (sortBy === 'revenue') return b.todayRevenue - a.todayRevenue;
-    if (sortBy === 'aiScore') return b.avgAiScore - a.avgAiScore;
+    if (sortBy === 'revenue')  return b.todayRevenue - a.todayRevenue;
+    if (sortBy === 'aiScore')  return b.avgAiScore - a.avgAiScore;
     if (sortBy === 'talkTime') return b.todayTalkTimeMinutes - a.todayTalkTimeMinutes;
     return 0;
   });
 
-  const top1 = sortedSellers[0];
-  const top2 = sortedSellers[1];
-  const top3 = sortedSellers[2];
+  const [top1, top2, top3] = sortedSellers;
 
   return (
     <div className="space-y-6">
       
-      {/* Header & Metric Selector */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+      {/* Header & Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass p-4 rounded-2xl animate-fadeUp">
         <div>
           <div className="flex items-center space-x-2">
             <Trophy className="w-5 h-5 text-amber-400" />
-            <h2 className="text-base font-bold text-slate-100">Sotuvchilar Reytingi (Leaderboard)</h2>
+            <h2 className="text-base font-extrabold text-slate-100 font-outfit">Sotuvchilar Reytingi</h2>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Sotuvchilarning tushum, muloqot vaqti va AI sifat ballari bo'yicha dinamik reytingi
-          </p>
+          <p className="text-xs text-slate-400 mt-0.5">Tushum, muloqot vaqti va AI sifat ballari bo'yicha dinamik reyting</p>
         </div>
 
-        {/* Controls */}
         <div className="flex items-center space-x-2">
-          {/* Metric Sort Buttons */}
+          {/* Sort Buttons */}
           <div className="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
-            <button
-              onClick={() => setSortBy('revenue')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
-                sortBy === 'revenue' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Tushum (Revenue)
-            </button>
-            <button
-              onClick={() => setSortBy('aiScore')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
-                sortBy === 'aiScore' ? 'bg-purple-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              AI Sifat Balli
-            </button>
-            <button
-              onClick={() => setSortBy('talkTime')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
-                sortBy === 'talkTime' ? 'bg-sky-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Muloqot Vaqti
-            </button>
+            {[
+              { key: 'revenue',  label: 'Tushum',   color: 'bg-emerald-600' },
+              { key: 'aiScore',  label: 'AI Ball',  color: 'bg-purple-600' },
+              { key: 'talkTime', label: 'Muloqot',  color: 'bg-sky-600' },
+            ].map(btn => (
+              <button
+                key={btn.key}
+                onClick={() => setSortBy(btn.key)}
+                className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
+                  sortBy === btn.key ? `${btn.color} text-white shadow-md` : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {btn.label}
+              </button>
+            ))}
           </div>
 
-          {/* Period Filter */}
+          {/* Period */}
           <select
             value={periodFilter}
-            onChange={(e) => setPeriodFilter(e.target.value)}
+            onChange={e => setPeriodFilter(e.target.value)}
             className="bg-slate-950 border border-slate-800 text-slate-300 rounded-xl text-xs px-3 py-2 font-medium focus:outline-none"
           >
-            <option value="today">Kunlik Dinamika</option>
-            <option value="weekly">Haftalik Dinamika</option>
-            <option value="monthly">Oylik Dinamika</option>
+            <option value="today">Kunlik</option>
+            <option value="weekly">Haftalik</option>
+            <option value="monthly">Oylik</option>
           </select>
         </div>
       </div>
 
-      {/* Top 3 Podium Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        
-        {/* #2 Rank Card */}
-        {top2 && (
-          <div className="relative p-5 rounded-2xl bg-gradient-to-b from-slate-850 to-slate-900 border border-slate-700/60 shadow-xl flex flex-col items-center text-center">
-            <div className="absolute -top-3 w-7 h-7 rounded-full bg-slate-400 text-slate-950 font-black text-xs flex items-center justify-center shadow-md">
-              2
-            </div>
-            <img src={top2.avatar} alt={top2.name} className="w-16 h-16 rounded-full object-cover ring-4 ring-slate-400/40 mt-2" />
-            <h3 className="font-bold text-sm text-slate-100 mt-3">{top2.name}</h3>
-            <p className="text-xs text-slate-400">{top2.role}</p>
+      {/* ── Podium Top 3 ─────────────────────────── */}
+      {sortedSellers.length >= 1 && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          {/* Render order: 2, 1, 3 for visual podium */}
+          {top2 && <PodiumCard seller={top2} rank={2} sortBy={sortBy} />}
+          {top1 && <PodiumCard seller={top1} rank={1} sortBy={sortBy} />}
+          {top3 && <PodiumCard seller={top3} rank={3} sortBy={sortBy} />}
+        </div>
+      )}
 
-            <div className="mt-4 w-full grid grid-cols-2 gap-2 pt-3 border-t border-slate-800 text-xs">
-              <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                <span className="text-[10px] text-slate-400 block">Tushum</span>
-                <span className="font-bold text-emerald-400">{(top2.todayRevenue / 1000000).toFixed(1)}M UZS</span>
-              </div>
-              <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                <span className="text-[10px] text-slate-400 block">AI Ball</span>
-                <span className="font-bold text-purple-300">{top2.avgAiScore} / 10</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* #1 Champion Rank Card */}
-        {top1 && (
-          <div className="relative p-6 rounded-2xl bg-gradient-to-b from-amber-950/40 via-slate-900 to-slate-900 border-2 border-amber-500/50 shadow-2xl shadow-amber-500/10 flex flex-col items-center text-center transform -translate-y-1">
-            <div className="absolute -top-4 w-9 h-9 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 text-slate-950 font-black text-sm flex items-center justify-center shadow-lg shadow-amber-500/40 ring-4 ring-slate-900">
-              <Crown className="w-5 h-5 text-slate-950 fill-slate-950" />
-            </div>
-            <img src={top1.avatar} alt={top1.name} className="w-20 h-20 rounded-full object-cover ring-4 ring-amber-400 shadow-xl mt-2" />
-            <div className="flex items-center space-x-1 mt-3">
-              <h3 className="font-extrabold text-base text-slate-100">{top1.name}</h3>
-              <Flame className="w-4 h-4 text-amber-400 fill-amber-400" />
-            </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold mt-1 uppercase">
-              Top Lider sotuvchi
-            </span>
-
-            <div className="mt-4 w-full grid grid-cols-2 gap-2 pt-3 border-t border-slate-800 text-xs">
-              <div className="bg-amber-950/40 p-2.5 rounded-xl border border-amber-500/30">
-                <span className="text-[10px] text-amber-200/70 block">Tushum</span>
-                <span className="font-black text-amber-400 text-sm">{(top1.todayRevenue / 1000000).toFixed(1)}M UZS</span>
-              </div>
-              <div className="bg-purple-950/40 p-2.5 rounded-xl border border-purple-500/30">
-                <span className="text-[10px] text-purple-200/70 block">AI Ball</span>
-                <span className="font-black text-purple-300 text-sm">{top1.avgAiScore} / 10</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* #3 Rank Card */}
-        {top3 && (
-          <div className="relative p-5 rounded-2xl bg-gradient-to-b from-slate-850 to-slate-900 border border-slate-700/60 shadow-xl flex flex-col items-center text-center">
-            <div className="absolute -top-3 w-7 h-7 rounded-full bg-amber-700 text-amber-100 font-black text-xs flex items-center justify-center shadow-md">
-              3
-            </div>
-            <img src={top3.avatar} alt={top3.name} className="w-16 h-16 rounded-full object-cover ring-4 ring-amber-700/50 mt-2" />
-            <h3 className="font-bold text-sm text-slate-100 mt-3">{top3.name}</h3>
-            <p className="text-xs text-slate-400">{top3.role}</p>
-
-            <div className="mt-4 w-full grid grid-cols-2 gap-2 pt-3 border-t border-slate-800 text-xs">
-              <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                <span className="text-[10px] text-slate-400 block">Tushum</span>
-                <span className="font-bold text-emerald-400">{(top3.todayRevenue / 1000000).toFixed(1)}M UZS</span>
-              </div>
-              <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800/80">
-                <span className="text-[10px] text-slate-400 block">AI Ball</span>
-                <span className="font-bold text-purple-300">{top3.avgAiScore} / 10</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-      </div>
-
-      {/* Full Leaderboard Table */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      {/* ── Full Table ───────────────────────────── */}
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden animate-fadeUp-d3">
         <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-          <h3 className="font-bold text-sm text-slate-100">Barcha Sotuvchilar Natijalari Jadvali</h3>
-          <span className="text-xs text-slate-400 font-medium">{sortedSellers.length} ta sotuvchi faol</span>
+          <h3 className="font-extrabold text-sm text-slate-100 font-outfit">Barcha Sotuvchilar Natijalari</h3>
+          <div className="flex items-center space-x-2">
+            <Zap className="w-3.5 h-3.5 text-amber-400" />
+            <span className="text-xs text-slate-400 font-medium">{sortedSellers.length} ta sotuvchi faol</span>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-slate-950/80 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800">
+            <thead className="bg-slate-950/80 text-slate-400 uppercase tracking-wider font-semibold border-b border-slate-800 text-[10px]">
               <tr>
                 <th className="py-3.5 px-4"># Reyting</th>
                 <th className="py-3.5 px-4">Sotuvchi</th>
                 <th className="py-3.5 px-4">Status</th>
                 <th className="py-3.5 px-4">Qo'ng'iroqlar</th>
                 <th className="py-3.5 px-4">Muloqot Vaqti</th>
-                <th className="py-3.5 px-4">Tushum (Revenue)</th>
-                <th className="py-3.5 px-4">AI Sifat Balli</th>
+                <th className="py-3.5 px-4">Tushum</th>
+                <th className="py-3.5 px-4">AI Balli</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-medium">
               {sortedSellers.map((seller, index) => (
-                <tr key={seller.id} className="hover:bg-slate-850/60 transition-colors">
+                <tr key={seller.id} className="hover:bg-slate-850/60 transition-colors group">
                   <td className="py-4 px-4">
-                    <span className={`w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center ${
-                      index === 0 ? 'bg-amber-400 text-slate-950' :
+                    <span className={`w-7 h-7 rounded-xl text-xs font-black flex items-center justify-center ${
+                      index === 0 ? 'bg-gradient-to-tr from-amber-400 to-yellow-300 text-slate-950 shadow-lg shadow-amber-500/30' :
                       index === 1 ? 'bg-slate-400 text-slate-950' :
                       index === 2 ? 'bg-amber-700 text-amber-100' : 'bg-slate-800 text-slate-400'
                     }`}>
@@ -188,44 +208,32 @@ export const Leaderboard = ({ sellers }) => {
                   </td>
                   <td className="py-4 px-4">
                     <div className="flex items-center space-x-3">
-                      <img src={seller.avatar} alt={seller.name} className="w-9 h-9 rounded-full object-cover border border-slate-700" />
+                      <img src={seller.avatar} alt={seller.name} className="w-9 h-9 rounded-full object-cover border border-slate-700 group-hover:ring-2 group-hover:ring-indigo-500/30 transition-all" />
                       <div>
                         <p className="font-bold text-slate-100">{seller.name}</p>
-                        <p className="text-[11px] text-slate-400">{seller.phone}</p>
+                        <p className="text-[11px] text-slate-500 font-mono">{seller.phone}</p>
                       </div>
                     </div>
                   </td>
                   <td className="py-4 px-4">
                     <span className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
                       seller.status === 'online' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' :
-                      seller.status === 'break' ? 'bg-amber-500/10 text-amber-400 border-amber-500/30' :
+                      seller.status === 'break'  ? 'bg-amber-500/10  text-amber-400  border-amber-500/30' :
                       'bg-slate-800 text-slate-400 border-slate-700'
                     }`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${
-                        seller.status === 'online' ? 'bg-emerald-400' :
-                        seller.status === 'break' ? 'bg-amber-400' : 'bg-slate-500'
+                        seller.status === 'online' ? 'bg-emerald-400 animate-pulse' :
+                        seller.status === 'break'  ? 'bg-amber-400' : 'bg-slate-500'
                       }`} />
                       <span>{seller.status === 'online' ? 'Ishda' : seller.status === 'break' ? 'Tanaffus' : 'Offline'}</span>
                     </span>
                   </td>
-                  <td className="py-4 px-4 font-bold text-slate-200">
-                    {seller.todayCallsCount} ta
-                  </td>
-                  <td className="py-4 px-4 font-mono text-sky-400">
-                    {seller.todayTalkTimeMinutes} daq
-                  </td>
-                  <td className="py-4 px-4 font-extrabold text-emerald-400">
-                    {seller.todayRevenue.toLocaleString()} UZS
-                  </td>
+                  <td className="py-4 px-4 font-bold text-slate-200">{seller.todayCallsCount} ta</td>
+                  <td className="py-4 px-4 font-mono text-sky-400">{seller.todayTalkTimeMinutes} dq</td>
+                  <td className="py-4 px-4 font-extrabold text-emerald-400">{seller.todayRevenue?.toLocaleString()} UZS</td>
                   <td className="py-4 px-4">
                     <div className="flex items-center space-x-2">
-                      <span className={`font-black text-xs px-2.5 py-1 rounded-lg border ${
-                        seller.avgAiScore >= 8 ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' :
-                        seller.avgAiScore >= 6 ? 'bg-amber-500/10 text-amber-300 border-amber-500/30' :
-                        'bg-rose-500/10 text-rose-400 border-rose-500/30'
-                      }`}>
-                        {seller.avgAiScore} / 10
-                      </span>
+                      <ScoreRing score={seller.avgAiScore} size={36} strokeW={3} />
                     </div>
                   </td>
                 </tr>
@@ -234,7 +242,6 @@ export const Leaderboard = ({ sellers }) => {
           </table>
         </div>
       </div>
-
     </div>
   );
 };

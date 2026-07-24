@@ -13,17 +13,27 @@ import {
   Activity, 
   Sparkles,
   Search,
-  Check
+  Check,
+  ToggleLeft,
+  ToggleRight,
+  Sliders
 } from 'lucide-react';
 
 export const SuperAdminDashboard = ({ sellers, calls, leads }) => {
-  const [activeTab, setActiveTab] = useState('companies'); // 'companies' | 'api' | 'metrics'
-
   // Super Admin Managed Client Companies
   const [companies, setCompanies] = useState([
     { id: 'comp_1', name: 'Apex Sales LLC', owner: 'Jasur Rahimov', plan: 'PRO', minutesUsed: 1420, minutesLimit: 3500, status: 'active', sellersCount: 8 },
     { id: 'comp_2', name: 'Meta Target LLC', owner: 'Shohruh Rahmonov', plan: 'Enterprise', minutesUsed: 4200, minutesLimit: 10000, status: 'active', sellersCount: 24 },
     { id: 'comp_3', name: 'Evos Holding CRM', owner: 'Bobur Mirzayev', plan: 'Starter', minutesUsed: 890, minutesLimit: 1000, status: 'warning', sellersCount: 4 },
+  ]);
+
+  // Platform Feature Modules Toggle State
+  const [modules, setModules] = useState([
+    { id: 'mod_1', name: 'Facebook Lead Ads Webhooks', key: 'facebook', enabled: true, desc: 'Facebook va Instagram reklama lidlarini avtomatik ushlash' },
+    { id: 'mod_2', name: 'Telegram Bot Xabarnomalari', key: 'telegram', enabled: true, desc: 'Sifatsiz suhbat (Flagged call) bo\'lganda ROP/CEO telegramiga audio yuborish' },
+    { id: 'mod_3', name: 'Google Gemini 1.5 Flash STT Engine', key: 'gemini', enabled: true, desc: 'Audiolarni o\'zbek tilida 5 mezon bo\'yicha baholash' },
+    { id: 'mod_4', name: 'ROP Skript & Taqiqlangan So\'zlar Konstruktori', key: 'script', enabled: true, desc: 'Taqiqlangan so\'zlarni va sotuv checklistlarini moslashtirish' },
+    { id: 'mod_5', name: 'Operator WebRTC Voice Dialer', key: 'dialer', enabled: true, desc: 'Telefonda brauzer orqali ovoz yozib olish va qo\'ng\'iroq' },
   ]);
 
   const [newCompanyName, setNewCompanyName] = useState('');
@@ -49,8 +59,16 @@ export const SuperAdminDashboard = ({ sellers, calls, leads }) => {
     }
   };
 
+  const handleDeleteCompany = (id) => {
+    setCompanies(prev => prev.filter(c => c.id !== id));
+  };
+
   const handleTopupMinutes = (id) => {
     setCompanies(prev => prev.map(c => (c.id === id ? { ...c, minutesLimit: c.minutesLimit + 2000, status: 'active' } : c)));
+  };
+
+  const handleToggleModule = (id) => {
+    setModules(prev => prev.map(m => (m.id === id ? { ...m, enabled: !m.enabled } : m)));
   };
 
   return (
@@ -64,13 +82,13 @@ export const SuperAdminDashboard = ({ sellers, calls, leads }) => {
               <Crown className="w-3 h-3 text-amber-400" />
               <span>SUPER ADMIN PLATFORM CONTROL</span>
             </span>
-            <span className="text-xs text-slate-400 font-mono">Barcha Kompaniyalarni Boshqarish</span>
+            <span className="text-xs text-slate-400 font-mono">Barcha Kompaniyalar va Modullarni Boshqarish</span>
           </div>
           <h2 className="text-2xl font-black text-slate-100">
             SOT AI Tizimining Asosiy Super Admin Paneli
           </h2>
           <p className="text-xs text-slate-400 max-w-xl">
-            Barcha mijoz kompaniyalar, AI minutlar balansi, tariflar va global tizim sozlamalarini boshqaring
+            Barcha mijoz kompaniyalar, funksiyalarni yoqish/o'chirish modullari hamda AI minutlar balansini to'liq boshqaring
           </p>
         </div>
 
@@ -80,6 +98,45 @@ export const SuperAdminDashboard = ({ sellers, calls, leads }) => {
             <p className="text-2xl font-black text-amber-400">{companies.length} ta korxona</p>
             <p className="text-[10px] text-emerald-400 font-semibold">100% Tizim Ishchi Holatda</p>
           </div>
+        </div>
+      </div>
+
+      {/* SUPER ADMIN MASTER CREDENTIALS REFERENCE CARD */}
+      <div className="p-5 rounded-2xl bg-gradient-to-r from-amber-950/70 via-slate-900 to-slate-950 border border-amber-500/50 shadow-2xl space-y-3">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+          <div className="flex items-center space-x-2">
+            <span className="p-1.5 rounded-lg bg-amber-500/20 text-amber-400 font-black text-xs">🔑 MASTER LOGIN PAROLLAR</span>
+            <h3 className="font-extrabold text-sm text-slate-100">Barcha Rollar Kirish Kalitlari Ma'lumotnomasi</h3>
+          </div>
+          <span className="text-[11px] text-amber-300 font-mono">Super Admin Control</span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          
+          <div className="p-3.5 rounded-xl bg-slate-950 border border-amber-500/40 space-y-1 text-xs">
+            <span className="font-black text-amber-400 block">👑 Super Admin</span>
+            <p className="text-[11px] font-mono text-slate-300">Email: <span className="text-amber-300 font-bold">superadmin@sotai.uz</span></p>
+            <p className="text-[11px] font-mono text-emerald-400">Parol: <span className="text-slate-100 font-bold">superadminsecret2026</span></p>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-slate-950 border border-indigo-500/30 space-y-1 text-xs">
+            <span className="font-bold text-indigo-300 block">💼 CEO (Rahbar)</span>
+            <p className="text-[11px] font-mono text-slate-300">Email: <span className="text-indigo-200 font-bold">ceo@sotai.uz</span></p>
+            <p className="text-[11px] font-mono text-emerald-400">Parol: <span className="text-slate-100 font-bold">123456</span></p>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-slate-950 border border-purple-500/30 space-y-1 text-xs">
+            <span className="font-bold text-purple-300 block">🛡️ ROP (Boshliq)</span>
+            <p className="text-[11px] font-mono text-slate-300">Email: <span className="text-purple-200 font-bold">rop@sotai.uz</span></p>
+            <p className="text-[11px] font-mono text-emerald-400">Parol: <span className="text-slate-100 font-bold">123456</span></p>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 space-y-1 text-xs">
+            <span className="font-bold text-emerald-400 block">📱 Operator (Sotuvchi)</span>
+            <p className="text-[11px] font-mono text-slate-300">Email: <span className="text-emerald-200 font-bold">operator@sotai.uz</span></p>
+            <p className="text-[11px] font-mono text-emerald-400">Parol: <span className="text-slate-100 font-bold">123456</span></p>
+          </div>
+
         </div>
       </div>
 
@@ -110,6 +167,44 @@ export const SuperAdminDashboard = ({ sellers, calls, leads }) => {
           <p className="text-[10px] font-mono text-slate-400">@SOT_AI_bot</p>
         </div>
 
+      </div>
+
+      {/* PLATFORM FEATURE MODULES TOGGLE SWITCHER */}
+      <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="flex items-center space-x-2">
+            <Sliders className="w-5 h-5 text-amber-400" />
+            <h3 className="font-extrabold text-sm text-slate-100">Platforma Funksiyalarini Yoqish va O'chirish (Feature Toggles)</h3>
+          </div>
+          <span className="text-xs text-slate-400">Super Admin Modullar Nazorati</span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {modules.map((mod) => (
+            <div key={mod.id} className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center space-x-2">
+                  <span className="font-extrabold text-xs text-slate-100">{mod.name}</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    mod.enabled ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-500'
+                  }`}>
+                    {mod.enabled ? 'YOQILGAN' : "O'CHIRILGAN"}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400">{mod.desc}</p>
+              </div>
+
+              <button
+                onClick={() => handleToggleModule(mod.id)}
+                className={`p-2 rounded-xl transition-all ${
+                  mod.enabled ? 'text-emerald-400 hover:text-emerald-300' : 'text-slate-600 hover:text-slate-400'
+                }`}
+              >
+                {mod.enabled ? <ToggleRight className="w-8 h-8" /> : <ToggleLeft className="w-8 h-8" />}
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Companies Management Table */}
@@ -145,7 +240,7 @@ export const SuperAdminDashboard = ({ sellers, calls, leads }) => {
               className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20 transition-all flex items-center justify-center space-x-1"
             >
               <Plus className="w-4 h-4" />
-              <span>Kompaniyasi Qo'shish</span>
+              <span>Kompaniya Qo'shish</span>
             </button>
           </div>
         </div>
@@ -201,12 +296,20 @@ export const SuperAdminDashboard = ({ sellers, calls, leads }) => {
                       {comp.status === 'active' ? 'Faol' : 'Minut tugamoqda'}
                     </span>
                   </td>
-                  <td className="py-3.5 px-4">
+                  <td className="py-3.5 px-4 flex items-center space-x-2">
                     <button
                       onClick={() => handleTopupMinutes(comp.id)}
                       className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 font-bold text-[11px] border border-slate-700 transition-colors"
                     >
-                      +2000 Minut Qo'shish
+                      +2000 Minut
+                    </button>
+
+                    <button
+                      onClick={() => handleDeleteCompany(comp.id)}
+                      className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white transition-colors"
+                      title="Kompaniyani o'chirish"
+                    >
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </td>
                 </tr>
