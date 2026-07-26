@@ -256,6 +256,7 @@ export function App() {
           onClose={() => setIsLoginModalOpen(false)}
           initialRole={loginInitialRole}
           onLoginSuccess={handleLoginSuccess}
+          onAddLead={handleAddLead}
         />
       </>
     );

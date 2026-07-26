@@ -53,18 +53,18 @@ export const LandingPage = ({ onOpenLogin }) => {
 
         <div className="flex items-center space-x-3">
           <button
-            onClick={() => onOpenLogin('ceo')}
-            className="hidden sm:inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-bold border border-slate-800 transition-all"
+            onClick={() => onOpenLogin('login')}
+            className="hidden sm:inline-flex items-center space-x-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-bold border border-slate-800 transition-all cursor-pointer"
           >
-            <span>CEO Kirish</span>
+            <span>Kabinetga Kirish</span>
           </button>
 
           <button
-            onClick={() => onOpenLogin('rop')}
-            className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white text-xs font-extrabold shadow-lg shadow-indigo-600/30 transition-all transform hover:-translate-y-0.5 active:scale-95"
+            onClick={() => onOpenLogin('signup')}
+            className="flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white text-xs font-extrabold shadow-lg shadow-indigo-600/30 transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer"
           >
-            <Bot className="w-4 h-4" />
-            <span>Hisobga Kirish</span>
+            <Sparkles className="w-4 h-4 text-amber-300" />
+            <span>Ro'yxatdan O'tish</span>
           </button>
         </div>
       </header>
@@ -82,7 +82,7 @@ export const LandingPage = ({ onOpenLogin }) => {
         </div>
 
         <h1 className="text-4xl sm:text-6xl font-black text-slate-100 tracking-tight leading-tight max-w-4xl mx-auto">
-          Sotuvchi va Operatorlaringiz Suhbatlarini <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">100% Sun'iy Intelekt</span> Bilan Nazorat Qiling
+          Sotuvchilaringiz Suhbatlarini <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">100% Sun'iy Intelekt</span> Bilan Nazorat Qiling
         </h1>
 
         <p className="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto font-medium leading-relaxed">
@@ -92,8 +92,8 @@ export const LandingPage = ({ onOpenLogin }) => {
         {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
           <button
-            onClick={() => onOpenLogin('rop')}
-            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-extrabold text-sm shadow-xl shadow-indigo-600/40 flex items-center justify-center space-x-3 transition-all transform hover:-translate-y-0.5"
+            onClick={() => onOpenLogin('signup')}
+            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-extrabold text-sm shadow-xl shadow-indigo-600/40 flex items-center justify-center space-x-3 transition-all transform hover:-translate-y-0.5 cursor-pointer"
           >
             <span>Tizimni Bepul Sinab Ko'rish</span>
             <ArrowRight className="w-4 h-4" />
