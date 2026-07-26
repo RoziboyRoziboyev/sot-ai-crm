@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useCompany } from './context/CompanyContext';
 import { Header } from './components/Header';
 import { NotificationsModal } from './components/NotificationsModal';
 import { LandingPage } from './components/landing/LandingPage';
@@ -52,13 +53,33 @@ export function App() {
   const [leads, setLeads] = useState(MOCK_LEADS);
   const [calls, setCalls] = useState(MOCK_CALLS);
 
-  const [activeSeller, setActiveSeller] = useState(MOCK_SELLERS[0]);
-  const [selectedLeadForCall, setSelectedLeadForCall] = useState(null);
+  const { activeCompany } = useCompany();
 
-  const [isDialerOpen, setIsDialerOpen] = useState(false);
-  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [inspectedCall, setInspectedCall] = useState(null);
-  const [isCmdPaletteOpen, setIsCmdPaletteOpen] = useState(false);
+  // Multi-Company Data Isolation Filter:
+  // Brand new client companies start cleanly with 0 data until real data arrives!
+  const companySellers = useMemo(() => {
+    if (!activeCompany) return sellers;
+    if (activeCompany.id === 'comp_apex') {
+      return sellers.filter(s => !s.companyId || s.companyId === 'comp_apex');
+    }
+    return sellers.filter(s => s.companyId === activeCompany.id);
+  }, [sellers, activeCompany]);
+
+  const companyCalls = useMemo(() => {
+    if (!activeCompany) return calls;
+    if (activeCompany.id === 'comp_apex') {
+      return calls.filter(c => !c.companyId || c.companyId === 'comp_apex');
+    }
+    return calls.filter(c => c.companyId === activeCompany.id);
+  }, [calls, activeCompany]);
+
+  const companyLeads = useMemo(() => {
+    if (!activeCompany) return leads;
+    if (activeCompany.id === 'comp_apex') {
+      return leads.filter(l => !l.companyId || l.companyId === 'comp_apex');
+    }
+    return leads.filter(l => l.companyId === activeCompany.id);
+  }, [leads, activeCompany]);
 
   // Global Cmd+K shortcut
   useEffect(() => {
@@ -335,10 +356,10 @@ export function App() {
             </div>
 
             {/* CEO Content */}
-            {adminTab === 'dashboard' && <CEODashboard sellers={sellers} calls={calls} leads={leads} />}
+            {adminTab === 'dashboard' && <CEODashboard sellers={companySellers} calls={companyCalls} leads={companyLeads} />}
             {adminTab === 'analytics' && <AnalyticsCharts />}
-            {adminTab === 'leaderboard' && <Leaderboard sellers={sellers} calls={calls} />}
-            {adminTab === 'flagged' && <FlaggedCallsAlerts calls={calls} onSelectCall={(c) => setInspectedCall(c)} />}
+            {adminTab === 'leaderboard' && <Leaderboard sellers={companySellers} calls={companyCalls} />}
+            {adminTab === 'flagged' && <FlaggedCallsAlerts calls={companyCalls} onSelectCall={(c) => setInspectedCall(c)} />}
           </div>
         )}
 
@@ -440,9 +461,9 @@ export function App() {
             {/* ROP Content */}
             {adminTab === 'dashboard' && (
               <ROPDashboard
-                sellers={sellers}
-                calls={calls}
-                leads={leads}
+                sellers={companySellers}
+                calls={companyCalls}
+                leads={companyLeads}
                 onOpenScriptConstructor={() => setAdminTab('script')}
                 onSelectCall={(c) => setInspectedCall(c)}
                 onAddLead={handleAddLead}
@@ -451,12 +472,12 @@ export function App() {
                 onDeleteSeller={handleDeleteSeller}
               />
             )}
-            {adminTab === 'loss_analysis' && <WhereDealsAreLost calls={calls} />}
-            {adminTab === 'objections' && <ObjectionsAnalytics calls={calls} />}
-            {adminTab === 'top_coaching' && <TopManagerCoaching sellers={sellers} />}
+            {adminTab === 'loss_analysis' && <WhereDealsAreLost calls={companyCalls} />}
+            {adminTab === 'objections' && <ObjectionsAnalytics calls={companyCalls} />}
+            {adminTab === 'top_coaching' && <TopManagerCoaching sellers={companySellers} />}
             {adminTab === 'script' && <ScriptConstructor onClose={() => setAdminTab('dashboard')} />}
             {adminTab === 'crm' && <CrmIntegrations />}
-            {adminTab === 'facebook' && <FacebookIntegrations sellers={sellers} onNewFacebookLead={handleNewFacebookLead} />}
+            {adminTab === 'facebook' && <FacebookIntegrations sellers={companySellers} onNewFacebookLead={handleNewFacebookLead} />}
             {adminTab === 'telegram' && <TelegramIntegrations />}
           </div>
         )}
@@ -492,8 +513,8 @@ export function App() {
 
             {sellerTab === 'kanban' ? (
               <LeadKanbanTable
-                leads={leads}
-                sellers={sellers}
+                leads={companyLeads}
+                sellers={companySellers}
                 activeSeller={activeSeller}
                 onSelectActiveSeller={(sel) => setActiveSeller(sel)}
                 onStartCall={handleStartCall}
