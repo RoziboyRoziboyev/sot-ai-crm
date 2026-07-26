@@ -6,8 +6,10 @@ import {
   ShieldCheck, 
   Smartphone, 
   LogOut, 
-  Building2 
+  Building2,
+  ChevronDown
 } from 'lucide-react';
+import { useCompany } from '../context/CompanyContext';
 
 export const Header = ({ 
   activeSeller, 
@@ -17,6 +19,8 @@ export const Header = ({
   userRole,
   onLogout
 }) => {
+  const { companies, activeCompany, changeCompany } = useCompany();
+
   return (
     <header className="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 text-slate-100 shadow-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -42,10 +46,26 @@ export const Header = ({
           </div>
         </div>
 
-        {/* Center: Current User Role Badge (Strictly isolated - no role switcher!) */}
-        <div className="flex items-center space-x-2 bg-slate-950 px-3.5 py-1.5 rounded-2xl border border-slate-800 text-xs font-bold shadow-inner">
-          <Building2 className="w-4 h-4 text-indigo-400" />
-          <span className="text-slate-400 hidden sm:inline">Apex Sales LLC &bull;</span>
+        {/* Center: Multi-Company Switcher & Role Badge */}
+        <div className="flex items-center space-x-3 bg-slate-950 px-3.5 py-1.5 rounded-2xl border border-slate-800 text-xs font-bold shadow-inner">
+          
+          {/* Company Switcher Dropdown */}
+          <div className="flex items-center space-x-1.5 bg-slate-900 px-2.5 py-1 rounded-xl border border-slate-800">
+            <Building2 className="w-3.5 h-3.5 text-purple-400" />
+            <select
+              value={activeCompany?.id || ''}
+              onChange={(e) => changeCompany(e.target.value)}
+              className="bg-transparent text-purple-300 font-extrabold text-xs focus:outline-none cursor-pointer pr-1"
+            >
+              {companies.map(c => (
+                <option key={c.id} value={c.id} className="bg-slate-900 text-slate-200">
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <span className="text-slate-600 hidden sm:inline">&bull;</span>
 
           {userRole === 'super_admin' && (
             <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-black uppercase flex items-center space-x-1">

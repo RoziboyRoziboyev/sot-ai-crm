@@ -19,6 +19,7 @@ import { WhereDealsAreLost } from './components/admin/WhereDealsAreLost';
 import { ObjectionsAnalytics } from './components/admin/ObjectionsAnalytics';
 import { TopManagerCoaching } from './components/admin/TopManagerCoaching';
 import { CrmIntegrations } from './components/admin/CrmIntegrations';
+import { TelegramIntegrations } from './components/admin/TelegramIntegrations';
 
 import { ShiftManager } from './components/seller/ShiftManager';
 import { LeadKanbanTable } from './components/seller/LeadKanbanTable';
@@ -422,6 +423,17 @@ export function App() {
               >
                 📘 Facebook Lead Ads
               </button>
+
+              <button
+                onClick={() => setAdminTab('telegram')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  adminTab === 'telegram'
+                    ? 'bg-slate-900 text-cyan-400 border border-cyan-500/40 shadow-md'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                📱 Telegram / WhatsApp
+              </button>
             </div>
 
             {/* ROP Content */}
@@ -439,11 +451,12 @@ export function App() {
               />
             )}
             {adminTab === 'loss_analysis' && <WhereDealsAreLost calls={calls} />}
-            {adminTab === 'objections' && <ObjectionsAnalytics />}
+            {adminTab === 'objections' && <ObjectionsAnalytics calls={calls} />}
             {adminTab === 'top_coaching' && <TopManagerCoaching sellers={sellers} />}
             {adminTab === 'script' && <ScriptConstructor onClose={() => setAdminTab('dashboard')} />}
             {adminTab === 'crm' && <CrmIntegrations />}
             {adminTab === 'facebook' && <FacebookIntegrations sellers={sellers} onNewFacebookLead={handleNewFacebookLead} />}
+            {adminTab === 'telegram' && <TelegramIntegrations />}
           </div>
         )}
 
@@ -538,4 +551,12 @@ export function App() {
   );
 }
 
-export default App;
+import { CompanyProvider } from './context/CompanyContext';
+
+export default function RootApp() {
+  return (
+    <CompanyProvider>
+      <App />
+    </CompanyProvider>
+  );
+}
