@@ -517,19 +517,19 @@ export const ROPDashboard = ({
             <form onSubmit={handleCreateSeller} className="space-y-4 text-xs">
               
               <div>
-                <label className="block text-slate-400 font-semibold mb-1">Sotuvchi Ismi va Familiyasi:</label>
+                <label className="block text-slate-400 font-semibold mb-1">Sotuvchi Ismi va Familiyasi *</label>
                 <input
                   type="text"
                   required
                   value={newSellerName}
                   onChange={(e) => setNewSellerName(e.target.value)}
-                  placeholder="Masalan: Dilshod Vahobov..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-purple-500"
+                  placeholder="Masalan: Roziboy Roziboyev..."
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-purple-500 font-bold"
                 />
               </div>
 
               <div>
-                <label className="block text-slate-400 font-semibold mb-1">Telefon Raqami:</label>
+                <label className="block text-slate-400 font-semibold mb-1">Telefon Raqami *</label>
                 <input
                   type="text"
                   required
@@ -540,10 +540,31 @@ export const ROPDashboard = ({
                 />
               </div>
 
+              <div>
+                <label className="block text-slate-400 font-semibold mb-1">Email Manzili (Login)</label>
+                <input
+                  type="email"
+                  value={newSellerEmail}
+                  onChange={(e) => setNewSellerEmail(e.target.value)}
+                  placeholder="roziboy@sotai.uz"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 font-mono focus:outline-none focus:border-purple-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-400 font-semibold mb-1">Parol (Tizimga kirish uchun)</label>
+                <input
+                  type="text"
+                  value={newSellerPassword}
+                  onChange={(e) => setNewSellerPassword(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-slate-100 font-mono focus:outline-none focus:border-purple-500 font-bold"
+                />
+              </div>
+
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs shadow-lg shadow-purple-600/30 transition-all flex items-center justify-center space-x-2"
+                  className="w-full py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs shadow-lg shadow-purple-600/30 transition-all flex items-center justify-center space-x-2 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Sotuvchini Tizimga Qo'shish</span>

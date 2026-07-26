@@ -49,9 +49,31 @@ export function App() {
   const [adminTab, setAdminTab] = useState('dashboard'); // ceo & rop sub-tabs
   const [sellerTab, setSellerTab] = useState('kanban'); // 'kanban' | 'f2f_recorder'
 
-  const [sellers, setSellers] = useState(MOCK_SELLERS);
-  const [leads, setLeads] = useState(MOCK_LEADS);
+  const [sellers, setSellers] = useState(() => {
+    const saved = localStorage.getItem('sot_all_sellers');
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) { return MOCK_SELLERS; }
+    }
+    return MOCK_SELLERS;
+  });
+
+  const [leads, setLeads] = useState(() => {
+    const saved = localStorage.getItem('sot_all_leads');
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) { return MOCK_LEADS; }
+    }
+    return MOCK_LEADS;
+  });
+
   const [calls, setCalls] = useState(MOCK_CALLS);
+
+  useEffect(() => {
+    localStorage.setItem('sot_all_sellers', JSON.stringify(sellers));
+  }, [sellers]);
+
+  useEffect(() => {
+    localStorage.setItem('sot_all_leads', JSON.stringify(leads));
+  }, [leads]);
 
   const { activeCompany } = useCompany();
 
