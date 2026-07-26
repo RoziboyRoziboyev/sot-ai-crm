@@ -20,6 +20,25 @@ enum LeadStatus {
   REJECTED
 }
 
+enum UserRole {
+  SUPER_ADMIN
+  CEO
+  ROP
+  SELLER
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole @default(SELLER)
+  companyId    String?
+  company      Company? @relation(fields: [companyId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
 model Company {
   id              String   @id @default(uuid())
   name            String
@@ -30,6 +49,7 @@ model Company {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
+  users           User[]
   sellers         Seller[]
   leads           Lead[]
   calls           CallLog[]

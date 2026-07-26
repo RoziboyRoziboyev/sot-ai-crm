@@ -7,6 +7,8 @@ import multer from 'multer';
 
 import { router as facebookRouter } from './routes/facebookWebhooks.js';
 import { router as integrationsRouter } from './routes/integrations.js';
+import { router as authRouter } from './routes/auth.js';
+import { errorHandler } from './middleware/errorHandler.js';
 import { transcribeAudio, evaluateTranscriptWithLLM } from './services/aiPipeline.js';
 import { sendTelegramCallAlert, handleTelegramUpdate, getRegisteredChats, getDefaultChatId } from './services/telegramBot.js';
 import { verifyWhatsAppWebhook, processWhatsAppUpdate } from './services/whatsappService.js';
@@ -17,11 +19,13 @@ const app = express();
 const server = http.createServer(app);
 const upload = multer({ limits: { fileSize: 25 * 1024 * 1024 } }); // 25MB max
 
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+
 const io = new SocketIOServer(server, {
-  cors: { origin: '*', methods: ['GET', 'POST', 'PUT', 'DELETE'] }
+  cors: { origin: [CLIENT_URL, 'http://localhost:5173', 'https://ai-sales-crm-five.vercel.app'], methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'] }
 });
 
-app.use(cors());
+app.use(cors({ origin: [CLIENT_URL, 'http://localhost:5173', 'https://ai-sales-crm-five.vercel.app'], credentials: true }));
 app.use(express.json({ limit: '25mb' }));
 
 const PORT = process.env.PORT || 4000;
@@ -91,6 +95,10 @@ app.use('/api/v1', facebookRouter);
 
 // Mount Integrations Router (Bitrix24 + amoCRM push)
 app.use('/api/v1/integrations', integrationsRouter);
+
+// Mount Auth & Database Seed Router
+app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/db', authRouter);
 
 // ── Telegram Bot Incoming Webhook ────────────────────────────────────────────
 app.post('/api/v1/telegram/webhook', async (req, res) => {
@@ -296,6 +304,9 @@ io.on('connection', (socket) => {
     console.log(`🔌 Client disconnected: ${socket.id}`);
   });
 });
+
+// Global Express Error Handler Middleware
+app.use(errorHandler);
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Smart Sales AI Backend Server running on port ${PORT}`);

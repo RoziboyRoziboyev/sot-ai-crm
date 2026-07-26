@@ -36,10 +36,13 @@ services:
       - "4000:4000"
     environment:
       PORT: 4000
+      CLIENT_URL: "http://localhost:5173"
+      JWT_SECRET: "sot_ai_crm_super_secret_jwt_key_2026"
       DATABASE_URL: "postgresql://crm_user:crm_password_2026@postgres:5432/smart_sales_crm?schema=public"
       REDIS_URL: "redis://redis:6379"
+      GEMINI_API_KEY: "${GEMINI_API_KEY}"
       OPENAI_API_KEY: "${OPENAI_API_KEY}"
-      DEEPGRAM_API_KEY: "${DEEPGRAM_API_KEY}"
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN}"
       FB_VERIFY_TOKEN: "smart_crm_fb_verify_token_2026"
     depends_on:
       postgres:
