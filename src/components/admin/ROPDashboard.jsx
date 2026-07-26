@@ -20,6 +20,7 @@ import {
   Users,
   X
 } from 'lucide-react';
+import { useCompany } from '../../context/CompanyContext';
 
 export const ROPDashboard = ({ 
   sellers, 
@@ -93,11 +94,13 @@ export const ROPDashboard = ({
 
     const createdSeller = {
       id: `seller_${Date.now()}`,
+      companyId: activeCompany?.id || 'comp_apex',
       name: newSellerName.trim(),
       phone: newSellerPhone.trim(),
       email: emailToUse,
       password: passwordToUse,
-      status: 'online',
+      role: 'Sales Specialist',
+      status: 'ONLINE',
       todayCallsCount: 0,
       scriptCompliance: 92,
       assignedLeadsCount: 0
@@ -107,6 +110,7 @@ export const ROPDashboard = ({
       onAddSeller(createdSeller);
     }
 
+    alert(`✅ Yangi sotuvchi "${createdSeller.name}" (${activeCompany?.name || 'Apex Tech'}) muvaffaqiyatli qo'shildi!`);
     setNewSellerName('');
     setNewSellerPhone('+998 90 ');
     setNewSellerEmail('');

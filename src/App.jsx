@@ -279,7 +279,7 @@ export function App() {
         
         {/* ROLE 1: SUPER ADMIN */}
         {userRole === 'super_admin' && (
-          <SuperAdminDashboard sellers={sellers} calls={calls} leads={leads} />
+          <SuperAdminDashboard sellers={sellers} calls={calls} leads={leads} onAddSeller={handleAddSeller} />
         )}
 
         {/* ROLE 2: CEO (RAHBAR) - STRICTLY ISOLATED */}

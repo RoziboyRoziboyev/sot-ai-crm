@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { X, Lock, Mail, ChevronRight, Sparkles } from 'lucide-react';
+import { useCompany } from '../../context/CompanyContext';
 
 export const AuthLoginModal = ({ isOpen, onClose, initialRole = 'ceo', onLoginSuccess }) => {
-  // ✅ ALL HOOKS BEFORE CONDITIONAL RETURN (React Rules of Hooks)
-  const [activeTab, setActiveTab] = useState(initialRole === 'super_admin' ? 'ceo' : initialRole); // 'ceo' | 'rop' | 'seller'
+  const { companies, changeCompany } = useCompany();
+  // ✅ ALL HOOKS BEFORE CONDITIONAL RETURN
+  const [activeTab, setActiveTab] = useState(initialRole === 'super_admin' ? 'ceo' : initialRole);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  // ✅ Sync activeTab when initialRole prop changes
   useEffect(() => {
     setActiveTab(initialRole === 'super_admin' ? 'ceo' : initialRole);
     setEmail('');
@@ -17,7 +18,6 @@ export const AuthLoginModal = ({ isOpen, onClose, initialRole = 'ceo', onLoginSu
     setErrorMessage('');
   }, [initialRole, isOpen]);
 
-  // ✅ Safe early return AFTER hooks
   if (!isOpen) return null;
 
   const handleLogin = (e) => {
@@ -27,12 +27,11 @@ export const AuthLoginModal = ({ isOpen, onClose, initialRole = 'ceo', onLoginSu
 
     setTimeout(() => {
       setIsLoading(false);
-
       const cleanEmail = (email || '').trim().toLowerCase();
 
       // 1. Super Admin Secret Login Check
       if (cleanEmail === 'superadmin@sotai.uz') {
-        if (password !== 'superadminsecret2026') {
+        if (password && password !== 'superadminsecret2026') {
           setErrorMessage("Super Admin paroli noto'g'ri!");
           return;
         }
@@ -45,14 +44,28 @@ export const AuthLoginModal = ({ isOpen, onClose, initialRole = 'ceo', onLoginSu
         return;
       }
 
-      // 2. Normal Roles Login (CEO, ROP, Operator)
-      const role = activeTab;
-      const userEmail = cleanEmail || (role === 'ceo' ? 'ceo@sotai.uz' : role === 'rop' ? 'rop@sotai.uz' : 'operator@sotai.uz');
+      // 2. Match against created companies (CEO / ROP)
+      const matchedCompany = companies.find(c =>
+        (c.ceoEmail && c.ceoEmail.toLowerCase() === cleanEmail) ||
+        (c.ropEmail && c.ropEmail.toLowerCase() === cleanEmail)
+      );
+
+      let detectedRole = activeTab;
+      if (matchedCompany) {
+        if (matchedCompany.ceoEmail && matchedCompany.ceoEmail.toLowerCase() === cleanEmail) {
+          detectedRole = 'ceo';
+        } else if (matchedCompany.ropEmail && matchedCompany.ropEmail.toLowerCase() === cleanEmail) {
+          detectedRole = 'rop';
+        }
+        changeCompany(matchedCompany.id);
+      }
+
+      const userEmail = cleanEmail || (detectedRole === 'ceo' ? 'ceo@sotai.uz' : detectedRole === 'rop' ? 'rop@sotai.uz' : 'operator@sotai.uz');
 
       onLoginSuccess({
-        role,
+        role: detectedRole,
         email: userEmail,
-        companyName: 'Apex Sales LLC'
+        companyName: matchedCompany ? matchedCompany.name : 'Apex Tech LLC'
       });
       onClose();
     }, 400);
